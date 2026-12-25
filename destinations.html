@@ -6,9 +6,17 @@
 <title>Destinations | Yaw Tour Guy, Ada, Ghana</title>
 <meta name="description" content="Aqua Safari Resort, Treasure Island, Ada Virgin Island, Marsaiah Beach, Akosombo, Elmina and more. See where Yaw Tour Guy takes people around Ghana.">
 <meta name="theme-color" content="#1e1108">
+<link rel="canonical" href="https://calvinblacq20.github.io/yawtourguy/destinations.html">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Yaw Tour Guy">
 <meta property="og:title" content="Destinations | Yaw Tour Guy, Ada, Ghana">
 <meta property="og:description" content="Aqua Safari Resort, Treasure Island, Ada Virgin Island, Marsaiah Beach, Akosombo, Elmina and more. See where Yaw Tour Guy takes people around Ghana.">
+<meta property="og:url" content="https://calvinblacq20.github.io/yawtourguy/destinations.html">
+<meta property="og:image" content="https://calvinblacq20.github.io/yawtourguy/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yaw Tour Guy, over the Volta river at Ada, Ghana">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.className='js';setTimeout(function(){if(!window.YTG)document.documentElement.className=''},5000)</script>
@@ -168,7 +176,7 @@
 </section>
 
 <section class="band band--mid frame on-dark" data-px-box aria-label="From Yaw’s captions">
-  <img src="assets/img/banner-sunset-1920.webp" srcset="assets/img/banner-sunset-960.webp 960w, assets/img/banner-sunset-1320.webp 1320w, assets/img/banner-sunset-1920.webp 1920w, assets/img/banner-sunset-3840.webp 3840w" sizes="100vw" width="3840" height="2770" alt="Sunset over the river with palms along the far bank" loading="lazy" decoding="async" class="band__img" data-px="frame .17">
+  <div class="band__pic"><img src="assets/img/banner-sunset-1920.webp" srcset="assets/img/banner-sunset-960.webp 960w, assets/img/banner-sunset-1320.webp 1320w, assets/img/banner-sunset-1920.webp 1920w, assets/img/banner-sunset-3840.webp 3840w" sizes="100vw" width="3840" height="2770" alt="Sunset over the river with palms along the far bank" loading="lazy" decoding="async" class="band__img" data-px="frame .17"></div>
   <blockquote class="quote" data-in="y100 180 40 .2"><div><p class="h5">Ada, Ghana to the world.</p><footer class="small">Yaw, on a clip with 202K views</footer></div></blockquote>
 </section>
 
@@ -232,20 +240,21 @@
   </div>
 </footer>
 
-<script src="js/main.js"></script>
-<!-- The same script once more, for viewers that do not load separate files. It does nothing when the line above has worked. -->
+<!-- The script sits in the page itself, so the motion starts at once instead of waiting for another file. -->
 <script>
 /* Yaw Tour Guy: motion and behaviour. Plain JavaScript, no libraries. */
 (function () {
   'use strict';
-  if (window.YTG) { return; } /* every page also carries a copy of this file, for viewers that do not load separate scripts */
 
   /* The number every form and booking button writes to (country code first, no plus sign). */
   var WHATSAPP = '233500846001';
 
   var doc = document, root = doc.documentElement, win = window;
-  var calm = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  win.YTG = true; /* tells the safety timer in <head> that this file has loaded */
+  var calm = win.matchMedia('(prefers-reduced-motion: reduce)').matches; /* Reduce Motion is on: things fade, nothing travels */
+  var phone = win.innerWidth < 810, late = !root.classList.contains('js'), done = false;
+  win.YTG = true; /* tells the safety timer in <head> that this script has started */
+  root.className = 'js'; /* on a slow connection that timer may already have run out */
+  win.setTimeout(function () { if (!done) { root.className = ''; } }, 0); /* should anything below fail, the page simply shows everything */
 
   function $(s, c) { return (c || doc).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); }
@@ -271,9 +280,13 @@
     return { at: at, end: end };
   }
 
-  function frames(sp, make) {
-    var n = Math.max(16, Math.ceil(sp.end * 45)), out = [], i;
-    for (i = 0; i < n; i++) { out.push(make(sp.at(sp.end * i / n))); }
+  function frames(sp, make, few) { /* "few" is lighter for phones: close together where the curve bends, far apart where it comes to rest */
+    var n = few ? 20 : Math.max(16, Math.ceil(sp.end * 45)), out = [], i, u;
+    for (i = 0; i < n; i++) {
+      u = few ? i * i / (n * n) : i / n;
+      out.push(make(sp.at(sp.end * u)));
+      if (few) { out[i].offset = u; }
+    }
     out.push(make(1));
     return out;
   }
@@ -292,10 +305,10 @@
   }
 
   /* ------------------------------------------- one shared animation loop */
-  var jobs = [], ticking = 0, last = 0;
+  var jobs = [], ticking = 0, last = 0, narrow = phone;
   function loop(now) {
     var dt = clamp((now - last) / 1000, .001, .05), busy = false, i;
-    last = now;
+    last = now; narrow = win.innerWidth < 810; /* asked once for everybody, because asking makes the browser measure the page */
     for (i = 0; i < jobs.length; i++) { if (jobs[i](dt)) { busy = true; } }
     ticking = busy ? win.requestAnimationFrame(loop) : 0;
   }
@@ -310,10 +323,10 @@
   var head = $('[data-head]');
   if (head) {
     jobs.push(function () { head.classList.toggle('is-solid', win.scrollY > 80); return false; });
-    if (!calm && win.innerWidth >= 810 && head.animate) {
+    if (head.animate) {
       var hs = spring(200, 50);
       head.animate(frames(hs, function (v) {
-        return { opacity: v, transform: 'translate3d(0,' + (-50 * (1 - v)) + 'px,0)' };
+        return { opacity: v, transform: 'translate3d(0,' + (calm ? 0 : -50 * (1 - v)) + 'px,0)' };
       }), { duration: hs.end * 1000, fill: 'backwards' });
     }
   }
@@ -354,12 +367,25 @@
   /* ------------------------------------------------------ hero slideshow */
   $$('[data-slides]').forEach(function (track) {
     var n = track.children.length, i = 0, sp = spring(200, 40, 5000);
-    if (n < 2 || calm || !track.animate) { return; }
+    if (n < 2 || !track.animate) { return; }
+    function ready(k) { /* never turn to a photo that is still loading, and rest while nobody can see it */
+      var im = $('img', track.children[k]);
+      return !doc.hidden && im.complete && im.naturalWidth > 0 && track.getBoundingClientRect().bottom > 0;
+    }
+    if (calm) { /* each photo fades into the next one */
+      track.classList.add('is-fade'); track.children[0].classList.add('is-on');
+      win.setInterval(function () {
+        var k = (i + 1) % n;
+        if (!ready(k)) { return; }
+        track.children[i].classList.remove('is-on'); track.children[k].classList.add('is-on'); i = k;
+      }, 3500);
+      return;
+    }
     var copy = track.children[0].cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');
     track.appendChild(copy);
     win.setInterval(function () {
-      if (doc.hidden) { return; }
+      if (!ready(i + 1)) { return; }
       var a = -100 * i;
       var run = track.animate(frames(sp, function (v) {
         return { transform: 'translate3d(' + (a - 100 * v) + '%,0,0)' };
@@ -374,24 +400,54 @@
 
   /* ------------------------------------------------------------- reveals
      data-in="y100 180 40 .2" = axis and distance, stiffness, damping, delay */
+  if (phone) { /* one column: every card, photo and row makes an entrance of its own */
+    $$('.rooms__body').forEach(function (el) { el.removeAttribute('data-in'); });
+    [
+      ['.rooms__body > .h2, .rooms__body .card, .rooms__more, .trip__txt, .steps__h, .reel__head, .watch__stage, .guide__side, .duo__q, .ask form > *, .wall a', 'y60 180 40 0'],
+      ['.stat, .reel__grid a, .faq__item, .reach__in > div, .map__ask, .list__more', 'y40 180 40 0'],
+      ['.trip__a, .trip__c, .guide__pic, .duo__a', 'x-90 100 40 0'],
+      ['.trip__b, .duo__b', 'x90 100 40 0'],
+      ['.rooms__frame', 'o 100 40 0']
+    ].forEach(function (row) { $$(row[0]).forEach(function (el) { el.setAttribute('data-in', row[1]); }); });
+  }
   var waiting = $$('[data-in]');
+  var CLOSER = '.card__pic img, .do__pic img, .three__pic img, .when__pic img, .wall a > img, .reel__grid a > img';
+  function settle(img, wait) { /* the photo starts a little closer and eases back */
+    var sp = spring(60, 30);
+    img.animate(frames(sp, function (t) { return { transform: 'scale(' + (1.18 - .18 * t).toFixed(4) + ')' }; }, true),
+      { duration: sp.end * 1000, delay: wait * 1000, fill: 'backwards' });
+  }
   function reveal(el) {
     if (el.classList.contains('is-in')) { return; }
     el.classList.add('is-in');
-    if (calm || win.innerWidth < 810 || !el.animate) { return; } /* no entrance motion on phones */
-    var v = el.getAttribute('data-in').split(' ');
-    var axis = v[0].charAt(0), far = parseFloat(v[0].slice(1)) || 0;
-    var sp = spring(+v[1] || 180, +v[2] || 40);
+    if (!el.animate) { return; }
+    var v = el.getAttribute('data-in').split(' '), small = win.innerWidth < 810;
+    var axis = v[0].charAt(0), far = calm ? 0 : parseFloat(v[0].slice(1)) || 0, wait = +v[3] || 0;
+    var sp = calm ? spring(60, 30) : spring(+v[1] || 180, +v[2] || 40);
+    if (small) { /* shorter ways and shorter waits: things arrive one by one there, not side by side */
+      far = axis === 'x' ? clamp(far, -120, 120) : Math.min(far, 60);
+      if (!el.closest('.hero, .banner')) { wait = Math.min(wait * .3, .12); }
+    }
     el.animate(frames(sp, function (t) {
       var d = far * (1 - t), k = { opacity: clamp(t, 0, 1) };
       if (far) { k.transform = axis === 'x' ? 'translate3d(' + d + 'px,0,0)' : 'translate3d(0,' + d + 'px,0)'; }
       return k;
-    }), { duration: sp.end * 1000, delay: (+v[3] || 0) * 1000, fill: 'backwards' });
+    }, small), { duration: sp.end * 1000, delay: wait * 1000, fill: 'backwards' });
+    if (small && !calm) { $$(CLOSER, el).forEach(function (img) { settle(img, wait); }); }
+  }
+  if (phone && !calm) { /* the photo at the top of a page does the same as soon as it is there */
+    $$('.banner > .fill, .hero__slides:not([data-slides]) img').forEach(function (img) {
+      function start() { if (img.animate) { settle(img, 0); } }
+      if (img.complete) { start(); } else { img.addEventListener('load', start, { once: true }); }
+    });
+  }
+  if (late) { /* what someone is already reading stays as it is */
+    waiting.forEach(function (el) { if (el.getBoundingClientRect().top < win.innerHeight) { el.classList.add('is-in'); } });
   }
   if (win.IntersectionObserver) {
     var sets = {};
     waiting.forEach(function (el) {
-      var v = el.getAttribute('data-in'), m = v.charAt(0) === 'y' ? Math.max(0, parseFloat(v.slice(1)) || 0) : 0;
+      var v = el.getAttribute('data-in'), m = phone ? 40 : v.charAt(0) === 'y' ? Math.max(0, parseFloat(v.slice(1)) || 0) : 0;
       if (!sets[m]) {
         sets[m] = new IntersectionObserver(function (list, io) {
           list.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); reveal(x.target); } });
@@ -399,11 +455,17 @@
       }
       sets[m].observe(el);
     });
-    /* nothing may stay hidden once the very end of the page is reached */
+    /* nothing may stay hidden once it stands well inside the screen, or at the very end of the page (a few looks a second will do) */
+    var look = 0;
     jobs.push(function () {
-      if (win.scrollY + win.innerHeight > root.scrollHeight - 6) {
-        waiting.forEach(function (el) { if (el.getBoundingClientRect().top < win.innerHeight) { reveal(el); } });
-      }
+      if (!waiting.length) { return false; }
+      if (last < look) { return true; }
+      look = last + 250;
+      var vh = win.innerHeight, line = win.scrollY + vh > root.scrollHeight - 6 ? vh : vh * .8;
+      waiting = waiting.filter(function (el) {
+        if (!el.classList.contains('is-in') && el.getClientRects().length && el.getBoundingClientRect().top < line) { reveal(el); }
+        return !el.classList.contains('is-in');
+      });
       return false;
     });
   } else { waiting.forEach(reveal); }
@@ -416,7 +478,7 @@
       var v = el.getAttribute('data-px').split(' '), frame = v[0] === 'frame';
       var sec = el.closest('[data-px-box]') || el.parentElement, lag = parseFloat(v[frame ? 1 : 3]) || 0, cur = null;
       jobs.push(function (dt) {
-        if (win.innerWidth < 810) { if (cur !== null) { el.style.transform = ''; cur = null; } return false; }
+        if (narrow) { if (cur !== null) { el.style.transform = ''; cur = null; } return false; }
         var r = sec.getBoundingClientRect(), p, to;
         if (r.bottom < -300 || r.top > win.innerHeight + 300) { cur = null; }
         if (frame) {
@@ -433,17 +495,54 @@
       });
     });
   }
+  /* on phones the big photos drift inside their frames all the way up the screen instead */
+  if (phone && !calm && win.IntersectionObserver) {
+    var afloat = [], drifts = $$('.rooms__frame img, .band__img, .trip__in img, .step__pic img, .duo__a img, .duo__b img, .row__pic img, .foot__pic img, .map > .fill').map(function (img) {
+      var box = img.parentElement;
+      return { img: img, box: box, tall: img.offsetHeight > box.clientHeight * 1.2, cur: null };
+    });
+    var near = new IntersectionObserver(function (list) { /* only the ones on screen are worth the work */
+      list.forEach(function (x) {
+        var d = drifts.filter(function (o) { return o.box === x.target; })[0];
+        afloat = afloat.filter(function (o) { return o !== d; });
+        if (x.isIntersecting) { afloat.push(d); } else { d.cur = null; d.img.style.transform = ''; }
+      });
+      wake();
+    }, { rootMargin: '60px 0px' });
+    drifts.forEach(function (d) { near.observe(d.box); });
+    jobs.push(function (dt) {
+      var vh = win.innerHeight, busy = false;
+      afloat.map(function (d) { return d.box.getBoundingClientRect(); }).forEach(function (r, i) { /* first measure all, then move all */
+        var d = afloat[i], to = r.height * (d.tall ? .146 : .076) * (1 - 2 * clamp((vh - r.top) / (vh + r.height), 0, 1));
+        if (narrow) {
+          d.cur = d.cur === null ? to : d.cur + (to - d.cur) * (1 - Math.exp(-dt / .1));
+          if (Math.abs(to - d.cur) < .05) { d.cur = to; } else { busy = true; }
+          d.img.style.transform = 'translate3d(0,' + d.cur.toFixed(2) + 'px,0) scale(' + (d.tall ? 1 : 1.16) + ')';
+        } else if (d.cur !== null) { d.cur = null; d.img.style.transform = ''; }
+      });
+      return busy;
+    });
+  }
 
   /* ------------------------------------------------- the film that grows */
   $$('[data-reel]').forEach(function (reel) {
     var stage = $('.reel__stage', reel), cell = $('.reel__cell', reel), film = $('.reel__film', reel);
-    var video = $('video', film), still = video.poster, cur = null, loaded = false;
+    var video = $('video', film), still = video.poster, cur = null, loaded = false, tap = null;
 
     function source() {
       if (win.innerWidth < 810) { return video.getAttribute('data-phone'); }
       return win.innerWidth * (win.devicePixelRatio || 1) > 2000 ? video.getAttribute('data-uhd') : video.getAttribute('data-hd');
     }
-    function play() { var q = video.play(); if (q && q.catch) { q.catch(function () { /* poster stays */ }); } }
+    function play() { var q = video.play(); if (q && q.catch) { q.catch(function (e) { if (e && e.name === 'NotAllowedError') { ask(); } }); } }
+    function ask() { /* a phone in Low Power Mode will not start films by itself, and with Reduce Motion on it should not: a button does it */
+      if (tap) { return; }
+      tap = make('button', 'clip__play');
+      tap.type = 'button'; tap.setAttribute('aria-label', 'Play the film');
+      add(film, add(tap, icon('play')));
+      film.addEventListener('click', function () { if (video.paused) { play(); } else { video.pause(); } });
+      video.addEventListener('playing', function () { tap.classList.add('is-on'); tap.setAttribute('aria-label', 'Pause the film'); });
+      video.addEventListener('pause', function () { tap.classList.remove('is-on'); tap.setAttribute('aria-label', 'Play the film'); });
+    }
     if (win.IntersectionObserver) {
       new IntersectionObserver(function (l) {
         var on = l[l.length - 1].isIntersecting;
@@ -456,7 +555,7 @@
             if (video.src.indexOf(hd) < 0) { video.src = hd; if (!calm) { play(); } } else { video.poster = still; }
           });
         }
-        if (on && !calm) { play(); } else { video.pause(); }
+        if (!on) { video.pause(); } else if (calm) { ask(); } else { play(); }
       }, { rootMargin: '500px 0px' }).observe(reel);
     }
 
@@ -532,7 +631,12 @@
         if (mid) { c.removeAttribute('aria-hidden'); } else { c.setAttribute('aria-hidden', 'true'); }
       });
     }
-    function go(t) { goal = t; if (calm) { pos = goal; draw(); } else { wake(); } }
+    function go(t, hand) { /* after a swipe the card settles under the finger, also with Reduce Motion on */
+      goal = t;
+      if (!calm || hand) { wake(); return; }
+      pos = goal; vel = 0; draw();
+      if (stage.animate) { stage.animate([{ opacity: .1 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }); }
+    }
     measure(); draw();
     win.addEventListener('resize', function () { measure(); draw(); });
 
@@ -562,7 +666,7 @@
       if (!held) { return; }
       var v = held.v; held = null; stage.classList.remove('is-held');
       vel = -v * 1000 / step;
-      go(Math.round(pos - v * 180 / step));
+      go(Math.round(pos - v * 180 / step), true);
     }
     win.addEventListener('pointerup', drop);
     win.addEventListener('pointercancel', drop);
@@ -995,8 +1099,8 @@
         back = a; box.classList.add('is-open'); box.setAttribute('aria-hidden', 'false');
         $$('main, footer, header').forEach(function (e) { e.inert = true; });
         $('.menu__x', box).focus({ preventScroll: true });
-        if (!calm && box.animate) { box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); }
-      } else if (!calm && img.animate) { img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' }); }
+        if (box.animate) { box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); }
+      } else if (img.animate) { img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' }); }
     };
     var shut = function () {
       box.classList.remove('is-open'); box.setAttribute('aria-hidden', 'true');
@@ -1024,6 +1128,7 @@
     });
   }
 
+  done = true;
   wake();
 }());
 </script>
