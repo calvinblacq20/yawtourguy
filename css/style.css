@@ -178,9 +178,22 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 .swap { display: contents; }
 
-/* things that animate in wait here until main.js plays them.
-   Phones show everything straight away. */
+/* things that animate in wait here until main.js plays them */
 @media (min-width: 810px) { .js [data-in]:not(.is-in) { filter: opacity(0); } }
+@media (max-width: 809px) { .js [data-in]:not(.is-in) { opacity: 0; } }
+
+/* page change: the next page washes in from the bottom with a soft edge */
+@property --wipe { syntax: "<number>"; initial-value: 0; inherits: false; }
+@keyframes wipe { from { --wipe: 0; } to { --wipe: 1; } }
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) {
+    animation: wipe .4s cubic-bezier(.27, 0, .51, 1) both; mix-blend-mode: normal;
+    -webkit-mask-image: linear-gradient(0deg, #000 calc(200% * var(--wipe) - 100%), transparent calc(200% * var(--wipe)));
+    mask-image: linear-gradient(0deg, #000 calc(200% * var(--wipe) - 100%), transparent calc(200% * var(--wipe)));
+  }
+}
 
 /* ------------------------------------------------------------------- header */
 
@@ -265,7 +278,14 @@ a { color: inherit; }
   .menu__panel { width: 100%; padding: 80px 50px; transform: none; opacity: 0; transition: opacity .4s var(--tween); }
   .menu.is-open .menu__panel { opacity: 1; transition: opacity .4s var(--tween); }
   .menu__nav a { font-size: 24px; line-height: 30px; }
+  .menu.is-open .menu__nav a { animation: rise .8s var(--glide) backwards; }
+  .menu.is-open .menu__nav a:nth-child(2) { animation-delay: .06s; }
+  .menu.is-open .menu__nav a:nth-child(3) { animation-delay: .12s; }
+  .menu.is-open .menu__nav a:nth-child(4) { animation-delay: .18s; }
+  .menu.is-open .menu__nav a:nth-child(5) { animation-delay: .24s; }
+  .menu.is-open .menu__nav a:nth-child(6) { animation-delay: .3s; }
 }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
 @media (max-height: 480px) { .menu__panel { padding-top: 48px; padding-bottom: 48px; } .menu__nav { gap: 16px; } }
 
 /* --------------------------------------------------------------------- hero */
@@ -276,6 +296,9 @@ a { color: inherit; }
 .hero__slides { position: absolute; inset: 0; display: flex; will-change: transform; }
 .hero__slides picture { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
 .hero__slides img { width: 100%; height: 100%; object-fit: cover; }
+/* with Reduce Motion on, the photos lie on top of each other and fade */
+.hero__slides.is-fade picture { position: absolute; inset: 0; opacity: 0; transition: opacity 0s 1.2s; }
+.hero__slides.is-fade picture.is-on { z-index: 1; opacity: 1; transition: opacity 1.2s; }
 @media (max-width: 809px) { .hero__up { object-position: 50% 15%; } }
 .hero__shade {
   position: absolute; inset: 0;
@@ -388,7 +411,7 @@ a { color: inherit; }
 .places__t { text-align: center; padding: 0 var(--pad); }
 .places__rail { margin-top: 34px; border-block: 1px solid var(--line); padding: 34px 0; overflow: hidden; }
 .places__track { display: flex; width: max-content; animation: rail 70s linear infinite; }
-.places__rail:hover .places__track { animation-play-state: paused; }
+@media (hover: hover) { .places__rail:hover .places__track { animation-play-state: paused; } } /* a tap on a phone must not stop it */
 .places__track ul { display: flex; flex: none; }
 .places__track li { display: flex; align-items: center; white-space: nowrap; }
 .places__track li::after { content: ""; width: 24px; height: 1px; margin: 0 34px; background: var(--brown); }
@@ -567,6 +590,14 @@ a { color: inherit; }
   .step__pic { position: relative; top: 0; height: 300px; }
   .step__pic::after { border-color: rgba(255, 255, 255, .6); }
 }
+/* upright phones: each step slides over the one before it, like the photos do on a computer */
+@media (max-width: 809px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .js .steps__grid { display: block; }
+  .js .step { position: sticky; top: 64px; background: #fff; }
+  .js .step + .step { margin-top: 30px; }
+  .js .step::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 60px; background: #fff; } /* hides the end of a longer step below */
+  .js .step__pic { height: clamp(160px, 100svh - 300px, 300px); } /* photo and words always fit under the header together */
+}
 
 /* ----------------------------------------- gallery wall and growing film */
 
@@ -590,6 +621,10 @@ a { color: inherit; }
 .reel__film video, .reel__film img { width: 100%; height: 100%; object-fit: cover; }
 .reel__film::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: var(--on, 0); background: linear-gradient(rgba(0, 0, 0, .2), rgba(0, 0, 0, .8)); }
 .reel__film::after { z-index: 2; opacity: var(--on, 0); }
+.reel__film .clip__play { z-index: 3; transition: opacity .3s; } /* only there when the film cannot start by itself */
+.reel__film .clip__play.is-on:not(:focus-visible) { opacity: 0; }
+.reel__film .clip__play.is-on svg { display: none; }
+.reel__film .clip__play.is-on::before { content: ""; width: 14px; height: 18px; border: solid var(--brown); border-width: 0 4px; }
 .quote {
   position: absolute; z-index: 3; right: max(var(--inset), calc((100vw - 1530px) / 2)); bottom: calc(var(--inset) + 90px);
   display: flex; align-items: flex-start; gap: 12px; width: 652px; max-width: calc(100% - var(--inset) * 2);
@@ -618,6 +653,7 @@ a { color: inherit; }
 /* ------------------------------------------------------ framed photo band */
 
 .band { position: relative; height: 800px; overflow: hidden; }
+.band__pic { position: absolute; inset: 0; overflow: hidden; }
 .band__img { position: absolute; left: 0; top: -15%; width: 100%; height: 130%; object-fit: cover; }
 .band::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgba(0, 0, 0, .2), rgba(0, 0, 0, .8)); }
 .band::after { z-index: 1; }
@@ -637,7 +673,7 @@ a { color: inherit; }
 }
 @media (max-width: 809px) {
   .band { height: auto; overflow: visible; padding: 245px 25px 0; }
-  .band__img, .band::before { height: 225px; top: 0; bottom: auto; }
+  .band__pic, .band::before { height: 225px; bottom: auto; }
   .band::after { bottom: auto; height: 205px; }
   .band .quote, .band--mid .quote { position: static; translate: none; width: auto; max-width: none; padding: 0; color: var(--ink); }
   .band .quote .h5 { color: var(--ink); }
@@ -1101,11 +1137,12 @@ input[type="date"] { min-width: 0; }
   .foot__nav a + a::before { content: none; }
 }
 
-/* ---------------------------------------------------- calmer motion on request */
+/* ---------------------------------------------------- calmer motion on request
+   things still fade and change colour, but nothing slides, grows or turns */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  *, *::before, *::after { animation: none !important; transition-property: opacity, visibility, color, background-color, border-color !important; }
   .places__rail { overflow-x: auto; }
   .reel { height: auto; }
   .reel__stage { position: relative; }
