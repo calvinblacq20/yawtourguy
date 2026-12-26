@@ -225,7 +225,7 @@ a { color: inherit; }
 .head.is-solid .head__bar { background: var(--brown); color: #fff; }
 
 @media (max-width: 809px) {
-  .js .head { animation: drop .7s cubic-bezier(.16, .8, .24, 1) backwards; }
+  .js .head { animation: drop .9s cubic-bezier(.16, .8, .24, 1) backwards; }
   .head__in { height: 59px; }
   .head.is-solid .head__in { height: 55px; }
   .head__logo { width: 137px; height: 27px; }
@@ -277,12 +277,12 @@ a { color: inherit; }
   .menu__panel { width: 100%; padding: 80px 50px; transform: none; opacity: 0; transition: opacity .4s var(--tween); }
   .menu.is-open .menu__panel { opacity: 1; transition: opacity .4s var(--tween); }
   .menu__nav a { font-size: 24px; line-height: 30px; }
-  .menu.is-open .menu__nav a { animation: rise .6s var(--glide) backwards; }
-  .menu.is-open .menu__nav a:nth-child(2) { animation-delay: .05s; }
-  .menu.is-open .menu__nav a:nth-child(3) { animation-delay: .1s; }
-  .menu.is-open .menu__nav a:nth-child(4) { animation-delay: .15s; }
-  .menu.is-open .menu__nav a:nth-child(5) { animation-delay: .2s; }
-  .menu.is-open .menu__nav a:nth-child(6) { animation-delay: .25s; }
+  .menu.is-open .menu__nav a { animation: rise .75s var(--glide) backwards; }
+  .menu.is-open .menu__nav a:nth-child(2) { animation-delay: .06s; }
+  .menu.is-open .menu__nav a:nth-child(3) { animation-delay: .12s; }
+  .menu.is-open .menu__nav a:nth-child(4) { animation-delay: .18s; }
+  .menu.is-open .menu__nav a:nth-child(5) { animation-delay: .24s; }
+  .menu.is-open .menu__nav a:nth-child(6) { animation-delay: .3s; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(60px); } }
 @media (max-height: 480px) { .menu__panel { padding-top: 48px; padding-bottom: 48px; } .menu__nav { gap: 16px; } }
@@ -417,7 +417,7 @@ a { color: inherit; }
 @media (max-width: 809px) {
   .places { padding-top: 50px; }
   .places__rail { margin-top: 22px; padding: 22px 0; }
-  .places__track { animation-duration: 32s; }
+  .places__track { animation-duration: 42s; }
   .places__track li::after { margin: 0 20px; }
 }
 
@@ -723,7 +723,7 @@ a { color: inherit; }
 }
 @media (max-width: 809px) {
   .ring { height: 660px; }
-  .ring__spin { animation-duration: 45s; }
+  .ring__spin { animation-duration: 60s; }
   .ring__spin img { width: 124px; height: 124px; margin: -62px 0 0 -62px; transform: rotate(var(--a)) translateY(-262px); }
   .ring__spin svg { transform: rotate(var(--a)) translateY(-262px) rotate(90deg) scale(.55); }
   .ring__mid { width: 300px; gap: 16px; }
