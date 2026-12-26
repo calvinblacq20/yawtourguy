@@ -606,6 +606,7 @@
   $$('[data-watch]').forEach(function (sec) {
     var stage = $('.watch__stage', sec), cards = $$('.clip', stage), n = cards.length;
     var pos = 0, goal = 0, vel = 0, held = null, moved = 0, step = 1, seen = false, rest = false;
+    var pull = phone ? 90 : 200, brake = phone ? 19 : 30, timer = 0; /* phones: a clip takes half a second to slide over */
 
     function measure() { step = cards[0].offsetWidth * .92 + Math.min(34, win.innerWidth * .02); }
     function draw() {
@@ -629,7 +630,7 @@
     jobs.push(function (dt) {
       if (held || (pos === goal && !vel)) { return false; }
       var s = Math.max(1, Math.ceil(dt / .008)), h = dt / s, i;
-      for (i = 0; i < s; i++) { vel += (200 * (goal - pos) - 30 * vel) * h; pos += vel * h; }
+      for (i = 0; i < s; i++) { vel += (pull * (goal - pos) - brake * vel) * h; pos += vel * h; }
       if (Math.abs(goal - pos) < .0008 && Math.abs(vel) < .004) { pos = goal; vel = 0; }
       draw();
       return pos !== goal || vel !== 0;
@@ -672,11 +673,15 @@
     });
 
     ['pointerenter', 'focusin'].forEach(function (t) { sec.addEventListener(t, function () { rest = true; }); });
-    ['pointerleave', 'focusout'].forEach(function (t) { sec.addEventListener(t, function () { rest = false; }); });
+    ['pointerleave', 'focusout'].forEach(function (t) { sec.addEventListener(t, function () { rest = false; if (phone) { pause(); } }); });
     if (win.IntersectionObserver) {
-      new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; }, { threshold: .4 }).observe(stage);
+      new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; if (phone && seen) { pause(); } }, { threshold: .4 }).observe(stage);
     }
-    win.setInterval(function () { if (seen && !rest && !held && !doc.hidden) { go(Math.round(goal) + 1); } }, phone ? 3500 : 4000);
+    function pause() { /* on a phone the wait starts over after every touch, so the strip never moves on right after a swipe */
+      win.clearInterval(timer);
+      timer = win.setInterval(function () { if (seen && !rest && !held && !doc.hidden) { go(Math.round(goal) + 1); } }, phone ? 3500 : 4000);
+    }
+    pause();
   });
 
   /* ------------------------------------------------- ring follows scroll */
