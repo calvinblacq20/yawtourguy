@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>@view-transition{navigation:auto}</style>
-<link rel="stylesheet" href="css/style.css?v=6d7c20">
+<link rel="stylesheet" href="css/style.css?v=a5ca0e">
 <script>document.documentElement.className='js';setTimeout(function(){if(!window.YTG)document.documentElement.className=''},5000)</script>
 </head>
 <body>
@@ -240,7 +240,7 @@
   var doc = document, root = doc.documentElement, win = window;
   /* The motion belongs to this site, so it plays for everybody, whatever a phone's Reduce Motion setting says. */
   var phone = win.innerWidth < 810, late = !root.classList.contains('js'), done = false;
-  var quick = spring(150, 24.5), soft = spring(40, 12.65); /* phones: things arrive in under half a second, photos take a little longer to ease back */
+  var quick = spring(72.25, 17), soft = spring(25, 10); /* phones: things arrive in little more than half a second, photos take longer to ease back */
   var deep = Math.round(win.innerHeight * .16); /* phones: an entrance starts this far above the bottom edge, where it can be seen */
   win.YTG = true; /* tells the safety timer in <head> that this script has started */
   root.className = 'js'; /* on a slow connection that timer may already have run out */
@@ -356,7 +356,7 @@
 
   /* ------------------------------------------------------ hero slideshow */
   $$('[data-slides]').forEach(function (track) {
-    var n = track.children.length, i = 0, sp = phone ? spring(90, 18.97, 5000) : spring(200, 40, 5000);
+    var n = track.children.length, i = 0, sp = phone ? spring(49, 14, 5000) : spring(200, 40, 5000);
     if (n < 2 || !track.animate) { return; }
     function ready(k) { /* never turn to a photo that is still loading, and rest while nobody can see it */
       var im = $('img', track.children[k]);
@@ -410,7 +410,7 @@
     var sp = phone ? quick : spring(+v[1] || 180, +v[2] || 40);
     if (phone) { /* a wide move and hardly any waiting: things arrive one by one there, not side by side */
       far = (far < 0 ? -1 : 1) * (axis === 'x' ? Math.min(180, win.innerWidth * .45) : 90);
-      wait = el.closest('.hero, .banner') ? wait * .5 : Math.min(wait * .2, .08);
+      wait = el.closest('.hero, .banner') ? wait * .65 : Math.min(wait * .3, .12);
     }
     el.animate(frames(sp, function (t) { /* on a phone it is fully visible half way, so the rest of the way is seen as movement */
       var d = far * (1 - t), k = { opacity: clamp(phone ? t * 2 : t, 0, 1) };
@@ -445,16 +445,16 @@
           if (x.isIntersecting || x.boundingClientRect.top < win.innerHeight || !x.target.classList.contains('is-in')) { return; }
           x.target.classList.remove('is-in'); waiting.push(x.target); watch(x.target);
         });
-      }, { rootMargin: '0px 0px 40px 0px' });
+      }, { rootMargin: '0px 0px 120px 0px' });
       waiting.forEach(function (el) { under.observe(el); });
     }
-    /* nothing may stay hidden once it stands well inside the screen, or at the very end of the page (a few looks a second will do) */
+    /* nothing may stay hidden once it stands well inside the screen, or near the end of the page, where nobody can scroll much further (a few looks a second will do) */
     var look = 0;
     jobs.push(function () {
       if (!waiting.length) { return false; }
       if (last < look) { return true; }
       look = last + 250;
-      var vh = win.innerHeight, line = win.scrollY + vh > root.scrollHeight - 6 ? vh : vh * .8;
+      var vh = win.innerHeight, line = win.scrollY + vh > root.scrollHeight - (phone ? deep : 6) ? vh : vh * .8;
       waiting = waiting.filter(function (el) {
         if (!el.classList.contains('is-in') && el.getClientRects().length && el.getBoundingClientRect().top < line) { reveal(el); }
         return !el.classList.contains('is-in');
@@ -590,7 +590,7 @@
       cols.forEach(function (c) {
         var way = c.n * (c.el.firstChild.getBoundingClientRect().height + 30);
         c.el.style.transform = 'translateY(calc((var(--h2l) + 30px) * -' + c.n + '))'; /* where it stays */
-        c.el.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-' + way + 'px)' }], { duration: 1000, easing: 'cubic-bezier(.44,0,.56,1)' });
+        c.el.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-' + way + 'px)' }], { duration: phone ? 1300 : 1000, easing: 'cubic-bezier(.44,0,.56,1)' });
       });
     }, { threshold: .5, rootMargin: '0px 0px -' + (phone ? deep : 0) + 'px 0px' }).observe(box);
   });
@@ -676,7 +676,7 @@
     if (win.IntersectionObserver) {
       new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; }, { threshold: .4 }).observe(stage);
     }
-    win.setInterval(function () { if (seen && !rest && !held && !doc.hidden) { go(Math.round(goal) + 1); } }, phone ? 3000 : 4000);
+    win.setInterval(function () { if (seen && !rest && !held && !doc.hidden) { go(Math.round(goal) + 1); } }, phone ? 3500 : 4000);
   });
 
   /* ------------------------------------------------- ring follows scroll */
@@ -685,7 +685,7 @@
     jobs.push(function (dt) {
       var r = sec.getBoundingClientRect(), vh = win.innerHeight;
       if (r.top > vh || r.bottom < 0) { cur = null; return false; }
-      var to = (vh - r.top) / (vh + r.height) * (phone ? -110 : -70);
+      var to = (vh - r.top) / (vh + r.height) * (phone ? -90 : -70);
       cur = cur === null ? to : cur + (to - cur) * (1 - Math.exp(-dt / .14));
       if (Math.abs(to - cur) < .01) { cur = to; }
       el.style.transform = 'rotate(' + cur.toFixed(3) + 'deg)';
